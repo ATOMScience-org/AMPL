@@ -257,7 +257,7 @@ endfunction
 local function get_descriptors [codes, codeset]
 
     local [allcodes, descriptions, classes] = QuaSAR_Descriptor_List [];
-    local m_mopac = m_findmatch [['PM3_*', 'AM1_*', 'MNDO_*'], allcodes];
+    local m_mopac = m_findmatch [['PM3_*', 'AM1_*', 'MNDO_*', 'PM6_*'], allcodes];
     local m_2d  = classes ==  '2D';
     local m_x3d = classes == 'x3D';
     local m_i3d = classes == 'i3D';

@@ -516,7 +516,7 @@ def compute_all_moe_descriptors(smiles_df, params):
     db_file: '{fileMDB}',delimiter: ',', quotes: 0, names: ['original_smiles','cmpd_id'],types: ['char','char']];
     run ['{moe_svl_root}/custom/ksm_svl/smp_WashMinimizeSMILES.svl', ['{fileMDB}', 'original_smiles']];
     run ['{moe_svl_root}/custom/svl/db_desc_smp5.svl',['{fileMDB}','mol_prep', [], [codeset: 'All_No_MOPAC_Protein']]];
-    dir_export_ASCIIBB ['{fileMDB}',[quotes:1,titles:1]];"""
+    dir_export_ASCIIBB ['{fileMDB}'];"""
 
     #with tempfile.TemporaryDirectory() as tmpdir:
     tmpdir = tempfile.mkdtemp()
