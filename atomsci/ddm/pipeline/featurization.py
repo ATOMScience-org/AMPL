@@ -1308,11 +1308,11 @@ class DescriptorFeaturization(PersistentFeaturization):
             except Exception:  # noqa: BLE001
                 desc_spec_df = pd.read_csv(desc_spec_key_fallback, index_col=False)
 
-        for desc_type, source, scaled, descriptors in zip(desc_spec_df.descr_type.values,
-                                                          desc_spec_df.source.values,
-                                                          desc_spec_df.scaled.values,
-                                                          desc_spec_df.descriptors.values):
-            cls.desc_type_cols[desc_type] = descriptors.split(';')
+        for desc_type, source, scaled, desc_cols in zip(desc_spec_df.descr_type.values,
+                                                       desc_spec_df.source.values,
+                                                       desc_spec_df.scaled.values,
+                                                       desc_spec_df.descriptors.values):
+            cls.desc_type_cols[desc_type] = desc_cols.split(';')
             cls.desc_type_source[desc_type] = source
             cls.desc_type_scaled[desc_type] = bool(scaled)
 
