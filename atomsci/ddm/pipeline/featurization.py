@@ -515,8 +515,7 @@ def compute_all_moe_descriptors(smiles_df, params):
     moe_template = """db_Close db_Open['{fileMDB}','create']; db_ImportASCII[ascii_file: '{smilesFile}',
     db_file: '{fileMDB}',delimiter: ',', quotes: 0, names: ['original_smiles','cmpd_id'],types: ['char','char']];
     run ['{moe_svl_root}/custom/ksm_svl/smp_WashMinimizeSMILES.svl', ['{fileMDB}', 'original_smiles']];
-    run ['{moe_svl_root}/custom/svl/db_desc_smp5.svl',['{fileMDB}','mol_prep', [], [codeset: 'All_No_MOPAC_Protein']]];
-    dir_export_ASCIIBB ['{fileMDB}',[quotes:1,titles:1]];"""
+    run ['{moe_svl_root}/custom/svl/db_desc_smp5.svl',['{fileMDB}','mol_prep', [], [codeset: 'All_No_MOPAC_Protein']]];"""
 
     #with tempfile.TemporaryDirectory() as tmpdir:
     tmpdir = tempfile.mkdtemp()
@@ -538,6 +537,14 @@ def compute_all_moe_descriptors(smiles_df, params):
             shellcmd = f'{command} >& {tmpdir}/moe_err.txt'
             retcode = os.system(shellcmd)
             log.debug('MOE descriptor calculation done')
+            # Run the ASCII export in its own moebatch session. Calling dir_export_ASCIIBB in
+            # the same session as db_desc_smp5.svl fails with 'Vector of wrong length',
+            # apparently because db_desc_smp leaves the MDB open.
+            export_cmd = (f'{moe_path}/moebatch -exec "dir_export_ASCIIBB [\'{file_mdb}\']" '
+                          f'-exit >> {tmpdir}/moe_err.txt 2>&1')
+            log.debug(f'Export command: {export_cmd}')
+            export_rc = os.system(export_cmd)
+            log.debug(f'Export return status: {export_rc}')
             log.debug(f"Return status: {retcode}")
             with open(f'{tmpdir}/moe_err.txt', 'r') as f:
                 errbuf = f.read()
@@ -1301,11 +1308,11 @@ class DescriptorFeaturization(PersistentFeaturization):
             except Exception:  # noqa: BLE001
                 desc_spec_df = pd.read_csv(desc_spec_key_fallback, index_col=False)
 
-        for desc_type, source, scaled, descriptors in zip(desc_spec_df.descr_type.values,
-                                                          desc_spec_df.source.values,
-                                                          desc_spec_df.scaled.values,
-                                                          desc_spec_df.descriptors.values):
-            cls.desc_type_cols[desc_type] = descriptors.split(';')
+        for desc_type, source, scaled, desc_cols in zip(desc_spec_df.descr_type.values,
+                                                       desc_spec_df.source.values,
+                                                       desc_spec_df.scaled.values,
+                                                       desc_spec_df.descriptors.values):
+            cls.desc_type_cols[desc_type] = desc_cols.split(';')
             cls.desc_type_source[desc_type] = source
             cls.desc_type_scaled[desc_type] = bool(scaled)
 
