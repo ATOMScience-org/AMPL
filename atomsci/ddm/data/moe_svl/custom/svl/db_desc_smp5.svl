@@ -308,7 +308,7 @@ endfunction
 
 global function db_desc_smp [mdbfile, mfield, codes, opt]
 
-    local mdb;
+    local mdb, opened = 0;
 
     if MOE_BATCH and isnull mdbfile then 
 	exit 'Usage: run [\'db_desc_smp3.svl\', [mdbfile, mfield, codes, opt]]';
@@ -316,6 +316,7 @@ global function db_desc_smp [mdbfile, mfield, codes, opt]
 
     if istrue indexof [storage mdbfile, ['tok', 'int']] then
 	mdb = db_Open [mdbfile, 'read-write'];
+	opened = 1;
     else 
 	mdb = dbv_DefaultView [];
 	mdbfile = db_Filename mdb;
@@ -323,6 +324,13 @@ global function db_desc_smp [mdbfile, mfield, codes, opt]
 
     if isnull mfield then
 	mfield = db_FirstFieldType [mdb, 'molecule'];
+    endif
+
+	// Release our handle before the descriptor run so the MDB is not left open;
+	// a caller exporting in the same MOE session otherwise fails.
+    if opened then
+	db_Close mdb;
+	opened = 0;
     endif
 
     opt = tagcat [opt, DEFAULTS];
